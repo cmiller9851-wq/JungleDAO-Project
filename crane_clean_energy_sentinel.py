@@ -46,10 +46,10 @@ class CraneCleanEnergySentinel:
         proof_root = hashlib.sha3_256(f"{final_hash}:{field_binding}".encode('utf-8')).hexdigest()
         
         return {
-            "power_source": "Crane Clean Energy Center (TMI Unit 1)",
-            "allocation_model": "Microsoft Hyperscale PPA",
-            "baseload_mw": f"{self.MEGAWATT_CAPACITY:.1f} MW",
-            "sentinel_status": "SYNCHRONIZED_GRID_ACTIVE",
+            "power_source": "UNVERIFIED_CONFIGURATION",
+            "allocation_model": "UNVERIFIED_CONFIGURATION",
+            "baseload_mw": "UNVERIFIED_CONFIGURATION",
+            "sentinel_status": "UNVERIFIED_NO_GRID_TELEMETRY",
             "cycle": self._iteration,
             "timestamp": f"{time.time():.4f}",
             "algebraic_proof_root": proof_root
