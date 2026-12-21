@@ -45,11 +45,17 @@ class CraneCleanEnergySentinel:
         field_binding = format(accumulator, 'x')
         proof_root = hashlib.sha3_256(f"{final_hash}:{field_binding}".encode('utf-8')).hexdigest()
         
+        present = [v for v in self._scope if os.environ.get(v)]
+        missing = [v for v in self._scope if not os.environ.get(v)]
         return {
             "power_source": "Crane Clean Energy Center (TMI Unit 1)",
             "allocation_model": "Microsoft Hyperscale PPA",
-            "baseload_mw": f"{self.MEGAWATT_CAPACITY:.1f} MW",
-            "sentinel_status": "SYNCHRONIZED_GRID_ACTIVE",
+            "configured_nameplate_mw": self.MEGAWATT_CAPACITY,
+            "capacity_note": "configured nameplate, not a live grid measurement",
+            "sentinel_status": ("ENV_SCOPE_ATTESTED" if present
+                                else "NO_SCOPE_VARS_PRESENT"),
+            "scope_present": present,
+            "scope_missing": missing,
             "cycle": self._iteration,
             "timestamp": f"{time.time():.4f}",
             "algebraic_proof_root": proof_root
@@ -62,13 +68,11 @@ class CraneCleanEnergySentinel:
             time.sleep(interval)
 
 if __name__ == "__main__":
-    active_scope = (
-        "CHARGEX_INSTRUMENT",
-        "CHARGEX_NETWORK",
-        "CHARGEX_BALANCE",
-        "HOME",
-        "USER"
-    )
+    # Scope comes only from CRANE_SCOPE_VARS (comma-separated names);
+    # ambient HOME/USER are never attested.
+    active_scope = tuple(
+        v.strip() for v in os.getenv("CRANE_SCOPE_VARS", "").split(",")
+        if v.strip())
     
     sentinel = CraneCleanEnergySentinel(active_scope)
     
